@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora Soldadura SMAW</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --accent-orange: #f97316;
+            --accent-blue: #38bdf8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .calculator-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            padding: 24px 20px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="number"] {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            width: 100%;
+            outline: none;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--accent-orange);
+        }
+
+        select {
+            background-color: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+        }
+
+        .slider-container {
+            margin-top: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-orange);
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .results-panel {
+            background: linear-gradient(145deg, #0f172a, #162032);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 24px;
+        }
+
+        .result-item {
+            margin-bottom: 16px;
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .result-value.highlight {
+            color: var(--accent-orange);
+            font-size: 1.6rem;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .badge.orange {
+            background-color: rgba(249, 115, 22, 0.15);
+            color: var(--accent-orange);
+            border-color: rgba(249, 115, 22, 0.3);
+        }
+
+        .prep-box {
+            background-color: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--accent-orange);
+            padding: 10px 12px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 4px;
+            line-height: 1.4;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <div class="header">
+        <h1>⚡ Calculadora Soldadura</h1>
+        <p>Ajuste de electrodo, amperaje y junta SMAW</p>
+    </div>
+
+    <div class="form-group">
+        <label for="thickness">Espesor del Material</label>
+        <div class="input-with-unit">
+            <input type="number" id="thickness" value="3.0" min="0.8" max="25" step="0.1" oninput="calculate()">
+            <span style="font-weight: bold; color: var(--text-muted)">mm</span>
+        </div>
+        <div class="slider-container">
+            <input type="range" id="thicknessSlider" value="3.0" min="0.8" max="20" step="0.1" oninput="syncInput(this.value)">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="jobType">Tipo de Trabajo / Material</label>
+        <select id="jobType" onchange="calculate()">
+            <option value="6013">Herrería / Lámina Delgada (E-6013)</option>
+            <option value="7018">Estructura Pesada / Alta Carga (E-7018)</option>
+            <option value="6011">Reparación / Chapa Sucia u Óxido (E-6011)</option>
+            <option value="6010">Tubería / Raíz Profunda (E-6010)</option>
+            <option value="308L">Acero Inoxidable (E-308L)</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="position">Posición de Soldadura</label>
+        <select id="position" onchange="calculate()">
+            <option value="flat">Plana (1F / 1G)</option>
+            <option value="horizontal">Horizontal (2F / 2G)</option>
+            <option value="vertical">Vertical Ascendente (3G)</option>
+            <option value="overhead">Sobrecabeza (4G)</option>
+        </select>
+    </div>
+
+    <div class="results-panel">
+        <div class="result-item">
+            <div class="result-label">Electrodo Recomendado</div>
+            <div class="result-value" id="resElectrode">E-6013</div>
+            <div class="badge-group">
+                <span class="badge" id="resDiameter">3.2 mm (1/8")</span>
+                <span class="badge orange" id="resPolarity">CA / CC- / CC+</span>
+            </div>
+        </div>
+
+        <div style="height: 1px; background: var(--card-border); margin: 12px 0;"></div>
+
+        <div class="result-item">
+            <div class="result-label">Amperaje Recomendado</div>
+            <div class="result-value highlight" id="resAmpRange">90 - 120 A</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                Punto de partida ideal: <strong id="resAmpStart" style="color:#fff;">105 A</strong>
+            </div>
+        </div>
+
+        <div style="height: 1px; background: var(--card-border); margin: 12px 0;"></div>
+
+        <div class="result-item">
+            <div class="result-label">Preparación de Junta</div>
+            <div class="prep-box" id="resJoint">
+                Sin bisel. Dejar luz o separación de raíz de 1.0 a 1.5 mm.
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-note">
+        Herramienta técnica de taller para soldadura por arco (SMAW).
+    </div>
+</div>
+
+<script>
+    function syncInput(val) {
+        document.getElementById('thickness').value = parseFloat(val).toFixed(1);
+        calculate();
+    }
+
+    function calculate() {
+        let t = parseFloat(document.getElementById('thickness').value);
+        let job = document.getElementById('jobType').value;
+        let pos = document.getElementById('position').value;
+        let slider = document.getElementById('thicknessSlider');
+
+        if (isNaN(t) || t <= 0) t = 1.0;
+        if (t <= 20) slider.value = t;
+
+        let d_mm = 3.2;
+        let d_str = '3.2 mm (1/8")';
+
+        if (t <= 1.8) {
+            d_mm = 1.6;
+            d_str = '1.6 mm (1/16")';
+        } else if (t <= 2.8) {
+            d_mm = 2.4;
+            d_str = '2.4 mm (3/32")';
+        } else if (t <= 6.0) {
+            d_mm = 3.2;
+            d_str = '3.2 mm (1/8")';
+        } else {
+            d_mm = 4.0;
+            d_str = '4.0 mm (5/32")';
+        }
+
+        let minA = Math.round(d_mm * 30);
+        let maxA = Math.round(d_mm * 40);
+
+        if (job === '7018') {
+            minA += 10;
+            maxA += 15;
+        } else if (job === '308L') {
+            minA -= 10;
+            maxA -= 10;
+        }
+
+        let posFactor = 1.0;
+        if (pos === 'vertical' || pos === 'overhead') {
+            posFactor = 0.85;
+        }
+
+        minA = Math.round(minA * posFactor);
+        maxA = Math.round(maxA * posFactor);
+        let startA = Math.round((minA + maxA) / 2);
+
+        let polarityMap = {
+            '6013': 'CA / CC- / CC+',
+            '7018': 'CC+ (DCEP) / CA',
+            '6011': 'CA / CC+ (DCEP)',
+            '6010': 'Exclusivo CC+ (DCEP)',
+            '308L': 'CC+ (DCEP)'
+        };
+
+        let jointText = "";
+        if (t <= 2.5) {
+            jointText = "Junta a tope directa sin bisel. Soldar con avance continuo o punteo para no perforar.";
+        } else if (t <= 5.0) {
+            jointText = "Junta a tope recta. Dejar una luz o separación de raíz entre 1.5 y 2.0 mm.";
+        } else if (t <= 8.0) {
+            jointText = "Bisel sencillo en 'V' (60°). Separación de raíz de 2 mm. Requiere 2 a 3 pases.";
+        } else {
+            jointText = "Bisel en 'V' (60°). Realizar pase de raíz, pases de relleno y peinado final.";
+        }
+
+        document.getElementById('resElectrode').innerText = "AWS E-" + job;
+        document.getElementById('resDiameter').innerText = d_str;
+        document.getElementById('resPolarity').innerText = polarityMap[job];
+        document.getElementById('resAmpRange').innerText = minA + " - " + maxA + " A";
+        document.getElementById('resAmpStart').innerText = startA + " A";
+        document.getElementById('resJoint').innerText = jointText;
+    }
+
+    calculate();
+</script>
+
+</body>
+</html>
